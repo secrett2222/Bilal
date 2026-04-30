@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>// ACCESS CRYPTO // OBSERVED</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* mencegah seleksi teks, berasa 'terminal hacked' */
+        }
+
+        body {
+            background-color: black;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            position: relative;
+        }
+
+        /* Efek TV rusak / static overlay */
+        .static-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 15;
+            background: repeating-radial-gradient(circle at 20% 30%, rgba(0,0,0,0.2) 0px, rgba(255,255,255,0.03) 2px, transparent 4px);
+            mix-blend-mode: overlay;
+            animation: tvShake 0.08s infinite;
+        }
+
+        @keyframes tvShake {
+            0% { transform: translate(0px, 0px); opacity: 0.7; }
+            25% { transform: translate(1px, -1px); opacity: 0.8; }
+            50% { transform: translate(-1px, 1px); opacity: 0.6; }
+            75% { transform: translate(1px, 1px); opacity: 0.9; }
+            100% { transform: translate(0px, 0px); opacity: 0.7; }
+        }
+
+        /* scanline efek */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0) 50%, rgba(0,0,0,0.5) 51%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 16;
+            opacity: 0.35;
+        }
+
+        /* container utama gaya dark web / psy-psychopath */
+        .container {
+            position: relative;
+            z-index: 5;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            backdrop-filter: blur(1px);
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0, 0 0 2px #0a0;
+        }
+
+        /* teks utama glitch */
+        .glitch {
+            font-size: 3rem;
+            font-weight: bold;
+            letter-spacing: 5px;
+            animation: glitchText 0.3s infinite alternate;
+            margin-bottom: 1.5rem;
+        }
+
+        @keyframes glitchText {
+            0% { transform: skew(0deg, 0deg); opacity: 1; text-shadow: 2px 0 red, -2px 0 blue; }
+            20% { transform: skew(2deg, 1deg); text-shadow: -3px 0 cyan, 3px 0 magenta; }
+            40% { transform: skew(-2deg, -1deg); text-shadow: 4px 0 #0f0, -4px 0 #f0f; }
+            60% { transform: skew(1deg, 2deg); text-shadow: -2px 0 yellow, 2px 0 red; }
+            80% { transform: skew(-1deg, 0deg); opacity: 0.9; }
+            100% { transform: skew(0deg, 0deg); text-shadow: 0px 0 red, 0px 0 blue; }
+        }
+
+        .box {
+            background: rgba(0, 0, 0, 0.75);
+            border: 2px solid #0f0;
+            padding: 2rem;
+            max-width: 800px;
+            width: 90%;
+            margin: 1rem auto;
+            border-radius: 12px;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 0 20px rgba(0,255,0,0.3), inset 0 0 10px rgba(0,255,0,0.2);
+        }
+
+        .warning {
+            font-size: 1.3rem;
+            color: #ff4444;
+            text-shadow: 0 0 8px red;
+            background: black;
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-left: 5px solid red;
+            margin-bottom: 1rem;
+            animation: blinkRed 1s step-end infinite;
+        }
+
+        @keyframes blinkRed {
+            0%, 100% { opacity: 1; border-color: red; color: #ff5555; }
+            50% { opacity: 0.6; border-color: #aa0000; color: #aa0000; }
+        }
+
+        .psycho-text {
+            font-family: monospace;
+            font-size: 1rem;
+            background: #000000aa;
+            padding: 1rem;
+            border: 1px dashed #00ff99;
+            overflow-y: auto;
+            max-height: 200px;
+            margin: 1rem 0;
+            text-align: left;
+            color: #99ff99;
+        }
+
+        .psycho-text p {
+            margin: 0.4rem 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            font-size: 0.9rem;
+        }
+
+        .cursor-blink {
+            display: inline-block;
+            width: 10px;
+            background-color: #0f0;
+            animation: cursorBlink 0.8s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes cursorBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        button {
+            background: black;
+            border: 2px solid #0f0;
+            color: #0f0;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 1.2rem;
+            padding: 10px 20px;
+            margin-top: 20px;
+            cursor: crosshair;
+            transition: 0.2s;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        button:hover {
+            background: #0f0;
+            color: black;
+            text-shadow: none;
+            box-shadow: 0 0 20px red;
+            border-color: red;
+            transform: scale(1.02);
+        }
+
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: #000000dd;
+            color: #ff5555;
+            font-size: 0.7rem;
+            padding: 5px;
+            text-align: center;
+            z-index: 20;
+            font-family: monospace;
+            border-top: 1px solid red;
+            backdrop-filter: blur(5px);
+        }
+
+        .korban-info {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            background: rgba(0,0,0,0.8);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            border: 1px solid #ff0000;
+            color: #ff7777;
+            font-weight: bold;
+            z-index: 25;
+            animation: pulseRed 1s infinite;
+        }
+
+        @keyframes pulseRed {
+            0% { opacity: 0.7; text-shadow: 0 0 0 red; }
+            100% { opacity: 1; text-shadow: 0 0 4px red; }
+        }
+
+        a {
+            color: #0f0;
+            text-decoration: none;
+            border-bottom: 1px dotted #0f0;
+        }
+
+        /* efek noise bentuk snow */
+        .noise-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjciIG51bU9jdGF2ZXM9IjMiLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWx0ZXI9InVybCgjZikiIG9wYWNpdHk9IjAuMTUiLz48L3N2Zz4=');
+            background-repeat: repeat;
+            pointer-events: none;
+            z-index: 14;
+            opacity: 0.25;
+        }
+    </style>
+</head>
+<body>
+
+<div class="static-overlay"></div>
+<div class="scanlines"></div>
+<div class="noise-bg"></div>
+
+<div class="korban-info">
+    ⚠️ MONITORING ACTIVE | TARGET ID: 0x7F3A_9C2D ⚠️
+</div>
+
+<div class="container">
+    <div class="box">
+        <div class="glitch">
+            // PSYCHO-ARCHIVE //<br>
+            &gt;&gt; YOU ARE BEING WATCHED &lt;&lt;
+        </div>
+        <div class="warning">
+            ⚡ !!! PSYCHOPAT OBSERVER MODE !!! ⚡
+        </div>
+        <div style="font-size:0.9rem; margin-bottom: 12px;">
+            [ SISTEM DIKETOK HACKER ]  //  <span style="color:#ff5555">ROOT ACCESS COMPROMISED</span>
+        </div>
+
+        <div class="psycho-text" id="logArea">
+            <p>> Connecting to darknet node...</p>
+            <p>> [WARNING] IP address terdeteksi: 127.0.0.1 (masked)</p>
+            <p>> Kamera tidak terdeteksi? tetap tenang... tidak perlu lari.</p>
+            <p style="color:#ff2222">>> PERHATIAN: Anda dalam pengawasan psikopat, semua gerakan direkam dan dianalisa.</p>
+            <p>> Hacker masuk melalui backdoor 0x9E2F. Mentransfer data behavior...</p>
+            <p id="typingLine"></p>
+        </div>
+
+        <div style="margin-top: 1rem; font-size:0.8rem;">
+            <span style="background:#330000; padding:4px;">[🔴 LIVE FEED : PSYCHOPAT PROFILE BUILDING]</span>
+        </div>
+        <button id="panicBtn">>> PANIC - BYPASS ? <<</button>
+        <div style="margin-top: 1rem; font-size: 0.7rem; color: #88ff88;">
+            * Sistem terinfeksi RAT | keylogger aktif | jangan matikan layar *
+        </div>
+    </div>
+</div>
+
+<div class="status-bar" id="statusMsg">
+    🧠 PSYCHOPAT MONITORING: Aktivitas aneh terdeteksi | Hacker mengakses webcam dummy | Tekan tombol untuk fake bypass
+</div>
+
+<audio id="tvNoiseAudio" loop preload="auto" style="display: none;"></audio>
+<audio id="staticBurst" preload="auto" style="display: none;"></audio>
+
+<script>
+    (function() {
+        // === SUARA TV RUSAK / INTERFERENSI + suara tambahan noise ===
+        // Membuat AudioContext untuk suara TV rusak (white noise + efek patah-patah)
+        let audioCtx = null;
+        let noiseNode = null;
+        let gainNode = null;
+        let isAudioPlaying = false;
+        let intervalNoiseBurst = null;
+        
+        // inisialisasi audio context after user gesture (untuk autoplay policy modern)
+        function initAudio() {
+            if (audioCtx) return;
+            try {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                gainNode = audioCtx.createGain();
+                gainNode.gain.value = 0.35; // volume noise TV rusak
+                gainNode.connect(audioCtx.destination);
+                
+                // white noise generator (true TV broken static)
+                const bufferSize = 4096;
+                noiseNode = audioCtx.createScriptProcessor(bufferSize, 1, 1);
+                noiseNode.onaudioprocess = function(e) {
+                    const output = e.outputBuffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        // random antara -1 dan 1
+                        output[i] = (Math.random() * 2) - 1;
+                        // efek distorsi ringan menambah efek "rusak"
+                        if(Math.random() < 0.03) output[i] *= 1.8;
+                    }
+                };
+                noiseNode.connect(gainNode);
+                
+                // play untuk generate suara, namun tetap suspend dulu sampai user interaksi
+                // kita tidak langsung play, tapi biar tombol panic atau klik body nanti
+            } catch(e) { console.warn("WebAudio tidak support"); }
+        }
+        
+        function startNoise() {
+            if (!audioCtx || !noiseNode) {
+                initAudio();
+                if(!audioCtx) return;
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => {
+                    if(noiseNode && !isAudioPlaying) {
+                        noiseNode.connect(gainNode);
+                        isAudioPlaying = true;
+                        // tambahan efek burst / intermiten seperti tv rusak
+                        startRandomStaticBurst();
+                    }
+                }).catch(e=>console.log);
+            } else {
+                if(noiseNode && !isAudioPlaying) {
+                    noiseNode.connect(gainNode);
+                    isAudioPlaying = true;
+                    startRandomStaticBurst();
+                }
+            }
+        }
+        
+        function stopNoise() {
+            if(noiseNode && isAudioPlaying) {
+                try {
+                    noiseNode.disconnect(gainNode);
+                } catch(e) {}
+                isAudioPlaying = false;
+            }
+            if(intervalNoiseBurst) clearInterval(intervalNoiseBurst);
+        }
+        
+        // suara ledakan noise / seperti bunyi tv rusak mendadak (pop, crackle)
+        function startRandomStaticBurst() {
+            if(intervalNoiseBurst) clearInterval(intervalNoiseBurst);
+            intervalNoiseBurst = setInterval(() => {
+                if(!isAudioPlaying) return;
+                // membuat efek 'pop' atau volume spike benturan tv
+                if(gainNode && audioCtx) {
+                    const originalVol = gainNode.gain.value;
+                    gainNode.gain.value = Math.min(0.7, originalVol + 0.25);
+                    setTimeout(() => {
+                        if(gainNode) gainNode.gain.value = originalVol;
+                    }, 120);
+                    // terkadang membuat efek patah dengan gain lebih kasar
+                    if(Math.random() < 0.4) {
+                        gainNode.gain.value = 0.55;
+                        setTimeout(()=>{ if(gainNode) gainNode.gain.value = originalVol; }, 80);
+                    }
+                }
+                // juga sedikit efek UI berkedip saat burst suara
+                const overlay = document.querySelector('.static-overlay');
+                if(overlay) {
+                    overlay.style.opacity = '0.95';
+                    setTimeout(()=>{ if(overlay) overlay.style.opacity = '0.7'; }, 100);
+                }
+            }, 2800);
+        }
+        
+        // === Efek HACKER dan PSYCHOPAT MONITORING tambahan teks random ===
+        const logArea = document.getElementById('logArea');
+        const typingLine = document.getElementById('typingLine');
+        const statusSpan = document.getElementById('statusMsg');
+        let intervalPsychoMsg = null;
+        let glitchInterval = null;
+        
+        const hackerMsgs = [
+            "[HACKER] : Membuka port 666 - backdoor aktif",
+            "[PSYCHOPAT] : Hei, saya melihat kamu menekan tombol... lucu sekali.",
+            "[SYSTEM] : Akses webcam force-enabled -> gagal, namun lokasi tersimpan.",
+            "[HACKER] : Mengunduh file pribadi ... document_rahasia.pdf",
+            "[PSYCHOPAT] : Jangan matikan layar, kita baru saja mulai bersenang-senang.",
+            "[WARNING] : Perangkat diremote oleh IP 185.220.101.XX (TOR EXIT NODE)",
+            "[HACKER] : Menyuntikkan ransomware simulator, tidak ada yang peduli.",
+            "[PSYCHOPAT MONITOR] : Denyut jantung target meningkat .. menarik.",
+            "[!] Koneksi peer2peer dengan 'observer' berhasil. [!]",
+            "[ROOT] : SYSTEM32.dll corrupt? hanya gertakan... atau bukan?",
+            "[PSYCHOPATH] : rekaman suara anda diputar ulang, terima kasih atas kepanikannya."
+        ];
+        
+        let msgIndex = 0;
+        function addRandomHackerMessage() {
+            const randomMsg = hackerMsgs[Math.floor(Math.random() * hackerMsgs.length)];
+            const p = document.createElement('p');
+            p.innerHTML = `> ${randomMsg}`;
+            p.style.color = '#ccff88';
+            p.style.borderLeft = '2px solid #0f0';
+            p.style.paddingLeft = '8px';
+            p.style.margin = '6px 0';
+            logArea.appendChild(p);
+            // auto scroll
+            logArea.scrollTop = logArea.scrollHeight;
+            // sometimes glitch effect ubah status bar
+            if(Math.random() > 0.6) {
+                statusSpan.innerHTML = `⚠️ ${randomMsg.substring(0, 60)} ⚠️`;
+                setTimeout(()=>{
+                    statusSpan.innerHTML = "🧠 PSYCHOPAT MONITORING: Aktivitas aneh terdeteksi | Hacker mengakses webcam dummy | Tekan tombol untuk fake bypass";
+                }, 2500);
+            }
+        }
+        
+        // efek mengetik seperti terminal tambahan (seakan hacker ngetik)
+        let typingStrings = [
+            "> injecting shellcode...",
+            "> accessing /home/user/secrets...",
+            "> psychopath melihat history browser...",
+            "> mengaktifkan keylogger... (tekanan tombol terekam)",
+            "> mengirim data ke server C2: darknet.onion"
+        ];
+        let strIdx = 0;
+        function typingEffect() {
+            if(!typingLine) return;
+            let fullText = typingStrings[strIdx % typingStrings.length];
+            typingLine.innerHTML = "";
+            let i = 0;
+            function typeChar() {
+                if(i < fullText.length) {
+                    typingLine.innerHTML += fullText.charAt(i);
+                    i++;
+                    setTimeout(typeChar, 45);
+                } else {
+                    typingLine.innerHTML += '<span class="cursor-blink"></span>';
+                    setTimeout(() => {
+                        strIdx++;
+                        if(strIdx < typingStrings.length * 3) {
+                            typingEffect();
+                        } else {
+                            typingLine.innerHTML = "> [SYSTEM] monitoring level meningkat... <span class='cursor-blink'></span>";
+                        }
+                    }, 2200);
+                }
+            }
+            typeChar();
+        }
+        
+        // efek distorsi halaman / flicker seperti di hack
+        function glitchPageEffect() {
+            const container = document.querySelector('.container');
+            if(container) {
+                container.style.transform = `translate(${Math.random() * 4 - 2}px, ${Math.random() * 4 - 2}px)`;
+                setTimeout(() => { if(container) container.style.transform = ''; }, 60);
+            }
+            const glitchDiv = document.querySelector('.glitch');
+            if(glitchDiv && Math.random() > 0.7) {
+                glitchDiv.style.letterSpacing = `${Math.random() * 8 + 2}px`;
+                setTimeout(()=>{if(glitchDiv) glitchDiv.style.letterSpacing = '5px';}, 150);
+            }
+        }
+        
+        // panic button: mencoba "bypass" palsu, akan memicu efek lebih serem
+        const panicBtn = document.getElementById('panicBtn');
+        let panicCount = 0;
+        
+        function panicAction() {
+            panicCount++;
+            const panicMsg = document.createElement('p');
+            panicMsg.style.color = "#ff6666";
+            panicMsg.style.fontWeight = "bold";
+            panicMsg.style.background = "black";
+            panicMsg.style.border = "1px solid red";
+            panicMsg.style.padding = "5px";
+            if(panicCount === 1) {
+                panicMsg.innerHTML = ">> [BYPASS] : GAGAL! PSYCHOPAT mendeteksi upaya melarikan diri. <<";
+                statusSpan.innerHTML = "⚠️ PSYCHOPAT marah! SISTEM MEMBLOK BYPASS! ⚠️";
+                // tingkatkan noise volume sejenak
+                if(gainNode) gainNode.gain.value = Math.min(0.65, gainNode.gain.value + 0.15);
+                setTimeout(()=>{ if(gainNode) gainNode.gain.value = 0.35; }, 1000);
+            } else if(panicCount === 2) {
+                panicMsg.innerHTML = ">> [PANIK] : Hacker membalas dengan serangan DDoS ke router anda ... (simulasi)";
+                statusSpan.innerHTML = "💀 PSYCHOPAT : STOP BERUSAHA, KAMU HANYA BAHAN OBSERVASI 💀";
+                for(let i=0;i<3;i++) setTimeout(()=>glitchPageEffect(), i*100);
+            } else {
+                panicMsg.innerHTML = ">> [SYSTEM OVERRIDE] : Tidak mempan.. anda sudah dalam playgroud psikopat. JANGAN KABUR.";
+                statusSpan.innerHTML = "🔪 PSYCHOPAT : AKU MENIKMATI KETAKUTANMU 🔪";
+            }
+            logArea.appendChild(panicMsg);
+            logArea.scrollTop = logArea.scrollHeight;
+            // tambah efek suara 'statis' tambahan
+            if(audioCtx && gainNode) {
+                const originalGain = gainNode.gain.value;
+                gainNode.gain.value = 0.7;
+                setTimeout(()=>{ if(gainNode) gainNode.gain.value = originalGain; }, 400);
+            }
+            // efek visual blink merah
+            document.body.style.backgroundColor = '#330000';
+            setTimeout(()=>{ document.body.style.backgroundColor = 'black'; }, 200);
+        }
+        
+        // event listener untuk memulai suara dengan interaksi pertama (karena autoplay policy)
+        function enableAudioOnFirstInteraction() {
+            if(!audioCtx) initAudio();
+            if(audioCtx && audioCtx.state !== 'running') {
+                startNoise();
+            }
+            document.removeEventListener('click', enableAudioOnFirstInteraction);
+            document.removeEventListener('keydown', enableAudioOnFirstInteraction);
+        }
+        
+        // trigger awal: tambahkan event untuk mengaktifkan audio saat klik/pencet tombol.
+        document.addEventListener('click', enableAudioOnFirstInteraction);
+        document.addEventListener('keydown', enableAudioOnFirstInteraction);
+        
+        // memulai efek menakutkan setelah halaman load
+        window.addEventListener('load', () => {
+            // start typing dan hacker message periodik
+            setTimeout(typingEffect, 500);
+            // pesan otomatis setiap 6 detik
+            setInterval(addRandomHackerMessage, 5500);
+            setInterval(() => {
+                addRandomHackerMessage();
+            }, 11000);
+            // glitch effect setiap 2-3 detik
+            setInterval(() => {
+                if(Math.random() > 0.4) glitchPageEffect();
+            }, 1800);
+            // palpitasi status bar random
+            setInterval(() => {
+                const statusVariants = [
+                    "🔴 PSYCHOPAT : Saya tahu apa yang kamu lakukan sekarang",
+                    "💀 Hacker mengancam dump database ...",
+                    "📡 Signal intercepted: target sedang gelisah",
+                    "🎥 Rekaman layar diaktifkan oleh remote access"
+                ];
+                if(Math.random() > 0.7) {
+                    statusSpan.innerHTML = statusVariants[Math.floor(Math.random() * statusVariants.length)];
+                    setTimeout(()=>{
+                        statusSpan.innerHTML = "🧠 PSYCHOPAT MONITORING: Aktivitas aneh terdeteksi | Hacker mengakses webcam dummy | Tekan tombol untuk fake bypass";
+                    }, 3000);
+                }
+            }, 8000);
+            
+            // Fake popup / alert style tapi dalam console friendly (tidak ganggu)
+            console.log("%c⚠️ PERINGATAN DARI PSYCHOPAT - LAYAR ANDA DIBAWAH PENGAWASAN ⚠️", "color: red; font-size: 18px; font-weight: bold;");
+            console.log("%cSegala aktivitas direkam, jangan berpindah tab!", "color: #0f0;");
+        });
+        
+        panicBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            panicAction();
+        });
+        
+        // tambahan awal agar suara TV rusak bisa dimulai lebih mendesak jika user melakukan interaksi apapun
+        setTimeout(() => {
+            if(audioCtx && audioCtx.state === 'suspended') {
+                // inject pesan overlay untuk klik sembarang
+                const tipDiv = document.createElement('div');
+                tipDiv.innerText = "[ Klik di mana saja untuk mengaktifkan suara TV rusak & efek penuh ]";
+                tipDiv.style.position = 'fixed';
+                tipDiv.style.bottom = '40px';
+                tipDiv.style.left = '20px';
+                tipDiv.style.background = 'black';
+                tipDiv.style.color = '#0f0';
+                tipDiv.style.padding = '8px';
+                tipDiv.style.border = '1px solid #0f0';
+                tipDiv.style.zIndex = '999';
+                tipDiv.style.fontSize = '0.7rem';
+                document.body.appendChild(tipDiv);
+                setTimeout(() => { if(tipDiv) tipDiv.remove(); }, 4000);
+            }
+        }, 500);
+        
+        // Preload mock suara tambahan (tidak wajib tapi untuk vibe)
+        // dengan white noise via web audio jadi lebih realistis TV rusak.
+        // Efek akhirnya tetap ada suara statis + burst.
+    })();
+</script>
+</body>
+</html>
